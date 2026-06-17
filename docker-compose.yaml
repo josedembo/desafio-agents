@@ -1,0 +1,32 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime        
+    container_name: agent_app
+    restart: unless-stopped
+    command: >
+      bash -c "
+      uvicorn app.main:app
+      --host 0.0.0.0
+      --port 8000
+      --reload
+      "                 
+    env_file:
+      - .env
+    user: root  
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - .:/app
+      - ./storage:/app/storage             
+    networks:
+      - app_network
+
+volumes:
+  aget-data:
+
+networks:
+  app_network:
+    driver: bridge
